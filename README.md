@@ -115,4 +115,4 @@ See the [Part 16 release checklist](docs/FINAL_RELEASE_CHECKLIST.md), [verificat
 
 ## Project record
 
-Part 15 was merged to `main` as commit `156b88dfda55728a3e8ecc3ff23fc5d5826b9ddb` through [PR #15](https://github.com/24f2003970/RESQ-AI/pull/15). Its final head run [39045759422](https://github.com/24f2003970/RESQ-AI/actions/runs/39045759422) passed backend and frontend jobs. Part 16 release hardening is under review in [PR #16](https://github.com/24f2003970/RESQ-AI/pull/16) on `feature/part-16-final-release`; it remains open and unmerged. No public release or deployment is implied.
+Part 15 was merged to `main` as commit `156b88dfda55728a3e8ecc3ff23fc5d5826b9ddb` through [PR #15](https://github.com/24f2003970/RESQ-AI/pull/15). Its final head run [39045759422](https://github.com/24f2003970/RESQ-AI/actions/runs/39045759422) passed backend and frontend jobs. Part 16 release hardening and the Innotech handoff were merged to `main` through [PR #16](https://github.com/shashwatmishra18/RESQ-AI/pull/16) as commit `5f4a8ecae78944ff37d452871316c7420b06a22b` on October 17, 2026. No public release or deployment is implied.
