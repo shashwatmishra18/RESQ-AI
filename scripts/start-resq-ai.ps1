@@ -1,4 +1,4 @@
-param([ValidateSet('development','production')][string]$Mode = 'development')
+param([ValidateSet('development','production')][string]$Mode = 'development', [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Backend = Join-Path $Root 'backend'
@@ -71,6 +71,7 @@ try {
     Write-Host "Frontend HTTP readiness: $([math]::Round($frontendTimer.Elapsed.TotalMilliseconds,1)) ms"
     Write-Host "RESQ-AI is running at $frontendUrl" -ForegroundColor Green
     Write-Host 'Backend health: http://127.0.0.1:8000/api/v1/health'
+    if ($CheckOnly) { return }
     Write-Host 'Press Ctrl+C to stop both local services.'
     while ($children | Where-Object { -not $_.HasExited }) { Start-Sleep -Milliseconds 500 }
     throw 'A RESQ-AI service stopped unexpectedly.'
