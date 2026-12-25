@@ -16,13 +16,13 @@ $nodeMajor = [int]$nodeParts[0]
 if (-not ($nodeMajor -gt 22 -or ($nodeMajor -eq 22 -and [int]$nodeParts[1] -ge 12))) { throw 'Node.js 22.12 or newer is required.' }
 
 $viteCli = Join-Path $Frontend 'node_modules\vite\bin\vite.js'
-$frontendArguments = @($viteCli,'--host','127.0.0.1')
+$frontendArguments = @(('"'+$viteCli+'"'),'--strictPort','--host','127.0.0.1')
 $frontendUrl = 'http://127.0.0.1:5173'
 if ($Mode -eq 'production') {
     Push-Location $Frontend
-    try { npm run build; if ($LASTEXITCODE -ne 0) { throw 'Production build failed.' } }
+    try { npm.cmd run build; if ($LASTEXITCODE -ne 0) { throw 'Production build failed.' } }
     finally { Pop-Location }
-    $frontendArguments = @($viteCli,'preview','--host','127.0.0.1','--port','4173')
+    $frontendArguments = @(('"'+$viteCli+'"'),'preview','--strictPort','--host','127.0.0.1','--port','4173')
     $frontendUrl = 'http://127.0.0.1:4173'
 }
 
@@ -56,16 +56,14 @@ try {
     $backendTimer.Stop()
     Write-Host "Backend health readiness: $([math]::Round($backendTimer.Elapsed.TotalMilliseconds,1)) ms"
     $frontendTimer = [System.Diagnostics.Stopwatch]::StartNew()
-    if ($Mode -eq 'development') {
-        $frontendProcess = Start-Process -FilePath $node.Source -ArgumentList $frontendArguments -WorkingDirectory $Frontend -PassThru -NoNewWindow
-    } else {
-        $frontendProcess = Start-Process -FilePath $node.Source -ArgumentList $frontendArguments -WorkingDirectory $Frontend -PassThru -NoNewWindow
-    }
+    # Start-Process joins an argument array into one command line. Keep the Vite
+    # path quoted when the project is extracted under a folder with spaces.
+    $frontendProcess = Start-Process -FilePath $node.Source -ArgumentList $frontendArguments -WorkingDirectory $Frontend -PassThru -NoNewWindow
     $children.Add($frontendProcess)
     $frontendReady = $false
     for ($i = 0; $i -lt 40; $i++) {
         if ($frontendProcess.HasExited) { throw "Frontend exited during startup (code $($frontendProcess.ExitCode))." }
-        try { Invoke-WebRequest -Uri $frontendUrl -TimeoutSec 2 | Out-Null; $frontendReady = $true; break }
+        try { Invoke-WebRequest -UseBasicParsing -Uri $frontendUrl -TimeoutSec 2 | Out-Null; $frontendReady = $true; break }
         catch { Start-Sleep -Milliseconds 500 }
     }
     if (-not $frontendReady) { throw 'Frontend did not respond within 20 seconds. Run scripts\demo-preflight.ps1 for diagnostics.' }

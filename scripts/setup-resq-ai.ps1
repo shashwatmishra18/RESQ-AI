@@ -22,7 +22,7 @@ if (-not $SkipInstall) {
     & $VenvPython -m pip install -r (Join-Path $Backend 'requirements.txt')
     if ($LASTEXITCODE -ne 0) { throw 'Backend dependency installation failed.' }
     Push-Location $Frontend
-    try { npm ci; if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' } }
+    try { npm.cmd ci; if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' } }
     finally { Pop-Location }
 }
 Write-Host 'Setup is ready. Run scripts\start-resq-ai.ps1 for the local development demo.' -ForegroundColor Green

@@ -1,8 +1,15 @@
 # RESQ-AI
 
-**An offline-first, synthetic disaster decision-support prototype with a flood Digital Twin, local ML, route-aware rescue planning, and human-controlled simulated missions.**
+[![Build and tests](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml) · [Run the demo](#try-the-local-demo) · [Report your experience](https://github.com/shashwatmishra18/RESQ-AI/issues/18) · [MIT license](LICENSE)
 
-RESQ-AI explores how a response team could inspect changing flood conditions, compare modeled future exposure, coordinate deterministic analysis agents, and review feasible rescue plans in one interface. It is a student engineering and Innotech hackathon project—not a certified emergency system, operational forecast, or replacement for field judgment.
+**What should a route planner do when the last road closes?** RESQ-AI lets you test that question in a fictional city. Run a flood simulation, inspect a local model’s predictions and compare proposed routes before approving a simulated mission.
+
+| Experiment | What to look for |
+| --- | --- |
+| [A · Block one road](docs/DEMO_A_POSITIVE_RESCUE.md) | The moving unit stops. A detour starts from its saved position and requires approval. |
+| [B · Close all roads](docs/DEMO_B_UNREACHABLE_ROUTES.md) | Buildings are still affected. The planner explains why it cannot assign a ground unit and creates zero missions. |
+
+> This student project uses synthetic data. Do not use it for real emergency response, navigation or flood forecasting.
 
 ![RESQ-AI Command Center and Riverside Digital Twin](docs/evidence/part15/screenshots/command-center-baseline-1536x912.jpg)
 
@@ -19,7 +26,17 @@ Open **http://127.0.0.1:5173**. The launcher checks local dependencies and model
 
 The application works locally after dependencies are installed. No hosted inference API, external map service, or credentials are needed for the core demo.
 
-## Five-Minute product walkthrough
+### Run the two experiments without a browser
+
+After setup, run this command from the repository root. The test starts its own temporary SQLite database, so the web server can stay off.
+
+```powershell
+.\backend\.venv\Scripts\python.exe .\backend\demo_acceptance_rc1.py
+```
+
+Open `artifacts/part14-rc1-acceptance/acceptance-report.md`. Look for the detour and unreachable-route checks. The JSON report in the same directory also includes the route IDs. If setup or the run fails, [tell us which step broke](https://github.com/shashwatmishra18/RESQ-AI/issues/18) after redacting any private details.
+
+## Five-minute walkthrough
 
 1. Show the 3D Riverside city and step the deterministic flood simulation.
 2. Compare authoritative physical exposure with the locally trained model's future exposure estimate and reliability/support warnings.
@@ -93,7 +110,7 @@ The backend also exposes `backend/export_contract.py`. Disposable Part 10/14 acc
 
 ## Engineering case study and presentation kit
 
-See the [Part 16 release checklist](docs/FINAL_RELEASE_CHECKLIST.md), [verification matrix](docs/PART_16_VERIFICATION.md), and [submission kit](docs/INNOTECH_SUBMISSION_KIT.md) for the current candidate handoff status.
+See the [Part 16 release checklist](docs/FINAL_RELEASE_CHECKLIST.md), [verification matrix](docs/PART_16_VERIFICATION.md), and [submission kit](docs/INNOTECH_SUBMISSION_KIT.md) for the historical Innotech handoff.
 
 - [Portfolio Case Study](docs/RESQ_AI_PORTFOLIO_CASE_STUDY.md)
 - [90-Second Pitch](docs/INNOTECH_90_SECOND_PITCH.md)
@@ -115,4 +132,8 @@ See the [Part 16 release checklist](docs/FINAL_RELEASE_CHECKLIST.md), [verificat
 
 ## Project record
 
-Part 15 was merged to `main` as commit `156b88dfda55728a3e8ecc3ff23fc5d5826b9ddb` through [PR #15](https://github.com/24f2003970/RESQ-AI/pull/15). Its final head run [39045759422](https://github.com/24f2003970/RESQ-AI/actions/runs/39045759422) passed backend and frontend jobs. Part 16 release hardening and the Innotech handoff were merged to `main` through [PR #16](https://github.com/shashwatmishra18/RESQ-AI/pull/16) as commit `5f4a8ecae78944ff37d452871316c7420b06a22b` on October 17, 2026. No public release or deployment is implied.
+Part 15 was merged to `main` as commit `156b88dfda55728a3e8ecc3ff23fc5d5826b9ddb` through [PR #15](https://github.com/shashwatmishra18/RESQ-AI/pull/15). Its final head run [39045759422](https://github.com/shashwatmishra18/RESQ-AI/actions/runs/39045759422) passed backend and frontend jobs. Part 16 release hardening and the Innotech handoff were merged to `main` through [PR #16](https://github.com/shashwatmishra18/RESQ-AI/pull/16) as commit `5f4a8ecae78944ff37d452871316c7420b06a22b` on October 17, 2026. [PR #17](https://github.com/shashwatmishra18/RESQ-AI/pull/17) subsequently separated planning from mission tracking and added a guided navigation path.
+
+## Maintenance
+
+[Shashwat Mishra](https://github.com/shashwatmishra18) is the primary maintainer. [Open a reproducible issue](https://github.com/shashwatmishra18/RESQ-AI/issues/new) or add a short [first-run report](https://github.com/shashwatmishra18/RESQ-AI/issues/18). The [MIT license](LICENSE) applies to original project materials. Dependencies retain their own licenses.
