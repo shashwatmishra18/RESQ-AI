@@ -232,11 +232,28 @@ def main():
     output.mkdir(parents=True,exist_ok=True)
     started=time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="resq-rc1-acceptance-") as folder:
-        child=subprocess.run([sys.executable,str(Path(__file__).resolve()),"--worker-db",str(Path(folder)/"operational.sqlite3")],capture_output=True,text=True,check=False)
+        child = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--worker-db",
+             str(Path(folder) / "operational.sqlite3")],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"}, check=False,
+        )
         try:
-            report=json.loads(child.stdout)
-        except json.JSONDecodeError:
-            report={"status":"FAIL","checks":[],"error":{"stage":"worker startup","category":"invalid_worker_output","message":(child.stderr or child.stdout)[-2500:]}}
+            report = json.loads(child.stdout)
+            if not isinstance(report, dict) or report.get("status") not in ("PASS", "FAIL"):
+                raise ValueError("Missing worker status")
+            if not isinstance(report.get("checks"), list) or not isinstance(report.get("environment"), dict):
+                raise ValueError("Missing worker metadata")
+            if child.returncode != 0 and report["status"] == "PASS":
+                raise ValueError("Worker exited unsuccessfully")
+        except ValueError as error:
+            # Keep the normal report schema even if the worker crashed before startup.
+            report = Runner().report
+            report["error"] = {
+                "stage": "worker startup",
+                "category": "invalid_worker_output",
+                "message": (child.stderr.strip() or child.stdout.strip() or str(error))[-2500:],
+            }
     report["total_elapsed_ms"]=round((time.perf_counter()-started)*1000,3)
     report["environment"]["database_lifecycle"]="temporary directory deleted after acceptance"
     (output/"acceptance-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")

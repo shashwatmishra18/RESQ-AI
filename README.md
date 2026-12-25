@@ -1,14 +1,23 @@
 # RESQ-AI
 
-**An offline-first, synthetic disaster decision-support prototype with a flood Digital Twin, local ML, route-aware rescue planning, and human-controlled simulated missions.**
+[![Build and tests](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml) · [**Try the route replay ↗**](https://shashwatmishra18.github.io/RESQ-AI/) · [Run locally](#try-the-local-demo) · [Report your experience](https://github.com/shashwatmishra18/RESQ-AI/issues/18) · [MIT license](LICENSE)
 
-RESQ-AI explores how a response team could inspect changing flood conditions, compare modeled future exposure, coordinate deterministic analysis agents, and review feasible rescue plans in one interface. It is a student engineering and Innotech hackathon project—not a certified emergency system, operational forecast, or replacement for field judgment.
+**What should a route planner do when the last road closes?** RESQ-AI lets you test that question in a fictional city. Run a flood simulation, inspect a local model’s predictions and compare proposed routes before approving a simulated mission.
+
+| Experiment | What to look for |
+| --- | --- |
+| [A · Block one road](docs/DEMO_A_POSITIVE_RESCUE.md) | The moving unit stops. A detour starts from its saved position and requires approval. |
+| [B · Close all roads](docs/DEMO_B_UNREACHABLE_ROUTES.md) | Buildings are still affected. The planner explains why it cannot assign a ground unit and creates zero missions. |
+
+The [browser replay](https://shashwatmishra18.github.io/RESQ-AI/) illustrates recorded results with a schematic of the seeded city. The full simulator and ML model run locally. [Source](preview/index.html) · [Contribute](CONTRIBUTING.md)
+
+> This student project uses synthetic data. Do not use it for real emergency response, navigation or flood forecasting.
 
 ![RESQ-AI Command Center and Riverside Digital Twin](docs/evidence/part15/screenshots/command-center-baseline-1536x912.jpg)
 
 ## Try the local demo
 
-The fastest supported setup is Windows PowerShell with Python 3.12 and Node.js 22.12 or newer:
+Use Windows PowerShell with Python 3.12 and Node.js 22.12 or newer. From a fresh checkout, run the following commands in the repository root.
 
 ```powershell
 .\scripts\setup-resq-ai.ps1
@@ -19,7 +28,17 @@ Open **http://127.0.0.1:5173**. The launcher checks local dependencies and model
 
 The application works locally after dependencies are installed. No hosted inference API, external map service, or credentials are needed for the core demo.
 
-## Five-Minute product walkthrough
+### Run the two experiments without a browser
+
+After setup, run this command from the repository root. The test starts its own temporary SQLite database, so the web server can stay off.
+
+```powershell
+.\backend\.venv\Scripts\python.exe .\backend\demo_acceptance_rc1.py
+```
+
+Open `artifacts/part14-rc1-acceptance/acceptance-report.md`. Look for the detour and unreachable-route checks. The JSON report in the same directory also includes the route IDs. If setup or the run fails, [tell us which step broke](https://github.com/shashwatmishra18/RESQ-AI/issues/18) after redacting any private details.
+
+## Five-minute walkthrough
 
 1. Show the 3D Riverside city and step the deterministic flood simulation.
 2. Compare authoritative physical exposure with the locally trained model's future exposure estimate and reliability/support warnings.
@@ -45,13 +64,13 @@ See the [architecture overview](docs/RESQ_AI_ARCHITECTURE_OVERVIEW.md) for edita
 
 ## Evidence and research
 
-Part 15 adds a reproducible ten-group synthetic evaluation with JSON/CSV/Markdown output, a model reliability plot, a genuine local-browser screenshot gallery, and a complete Innotech/portfolio documentation set.
+Reproduce the ten-group synthetic evaluation and inspect the generated JSON, CSV and Markdown reports. The [model card](docs/ML_RELIABILITY_MODEL_CARD.md) explains how to read the calibration results.
 
 ```powershell
 .\backend\.venv\Scripts\python.exe .\backend\run_part15_evaluation.py
 ```
 
-The historical Part 15 run took 3,768.693 ms. The Part 16 release-hardening rerun took **2,245.968 ms** across ten groups: the optimized priority objective improved in 8 groups, tied within the symmetric ±0.01 tolerance in 2, and was lower in 0. Two groups had zero assignments; the all-roads-closed case correctly produced zero. The regenerated evidence is in [Scientific Evaluation](docs/SCIENTIFIC_EVALUATION.md) and the per-case [CSV](docs/evidence/part15/scientific_evaluation.csv). Results are synthetic, configuration-specific measurements, not real-world rescue-effectiveness claims.
+In the recorded ten-group run, the optimized priority score improved in eight cases and tied in two within a tolerance of ±0.01. Two groups had zero assignments; the all-roads-closed case correctly produced zero. The regenerated evidence is in [Scientific Evaluation](docs/SCIENTIFIC_EVALUATION.md) and the per-case [CSV](docs/evidence/part15/scientific_evaluation.csv). Results are synthetic, configuration-specific measurements, not real-world rescue-effectiveness claims.
 
 The ML dataset contains 72 synthetic scenario groups (42 train, 15 validation, 15 untouched test); each prediction horizon covers six future five-minute ticks. Grouped validation keeps correlated steps from one scenario together. Platt calibration was adopted through a nested grouped development gate. The untouched synthetic test Brier score was 0.030526 raw and 0.027917 calibrated; log loss was 0.106666 raw and 0.094190 calibrated. This is not calibration against real disaster outcomes. Details and reliability plots are linked in [Scientific Evaluation](docs/SCIENTIFIC_EVALUATION.md) and the [model card](docs/ML_RELIABILITY_MODEL_CARD.md).
 
@@ -81,11 +100,11 @@ From the repository root, using the installed local environment:
 ```powershell
 .\backend\.venv\Scripts\python.exe -m pytest --basetemp=.pytest-tmp-part15
 Push-Location frontend
-npm test -- --reporter=dot
-npm run lint
-npm run typecheck
-npm run generate-api
-npm run build
+npm.cmd test -- --reporter=dot
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run generate-api
+npm.cmd run build
 Pop-Location
 ```
 
@@ -93,7 +112,7 @@ The backend also exposes `backend/export_contract.py`. Disposable Part 10/14 acc
 
 ## Engineering case study and presentation kit
 
-See the [Part 16 release checklist](docs/FINAL_RELEASE_CHECKLIST.md), [verification matrix](docs/PART_16_VERIFICATION.md), and [submission kit](docs/INNOTECH_SUBMISSION_KIT.md) for the current candidate handoff status.
+See the [Part 16 release checklist](docs/FINAL_RELEASE_CHECKLIST.md), [verification matrix](docs/PART_16_VERIFICATION.md), and [submission kit](docs/INNOTECH_SUBMISSION_KIT.md) for the historical Innotech handoff.
 
 - [Portfolio Case Study](docs/RESQ_AI_PORTFOLIO_CASE_STUDY.md)
 - [90-Second Pitch](docs/INNOTECH_90_SECOND_PITCH.md)
@@ -115,4 +134,8 @@ See the [Part 16 release checklist](docs/FINAL_RELEASE_CHECKLIST.md), [verificat
 
 ## Project record
 
-Part 15 was merged to `main` as commit `156b88dfda55728a3e8ecc3ff23fc5d5826b9ddb` through [PR #15](https://github.com/24f2003970/RESQ-AI/pull/15). Its final head run [39045759422](https://github.com/24f2003970/RESQ-AI/actions/runs/39045759422) passed backend and frontend jobs. Part 16 release hardening and the Innotech handoff were merged to `main` through [PR #16](https://github.com/shashwatmishra18/RESQ-AI/pull/16) as commit `5f4a8ecae78944ff37d452871316c7420b06a22b` on October 17, 2026. No public release or deployment is implied.
+Part 15 was merged to `main` as commit `156b88dfda55728a3e8ecc3ff23fc5d5826b9ddb` through [PR #15](https://github.com/shashwatmishra18/RESQ-AI/pull/15). Its final head run [39045759422](https://github.com/shashwatmishra18/RESQ-AI/actions/runs/39045759422) passed backend and frontend jobs. Part 16 release hardening and the Innotech handoff were merged to `main` through [PR #16](https://github.com/shashwatmishra18/RESQ-AI/pull/16) as commit `5f4a8ecae78944ff37d452871316c7420b06a22b` on October 17, 2026. [PR #17](https://github.com/shashwatmishra18/RESQ-AI/pull/17) subsequently separated planning from mission tracking and added a guided navigation path.
+
+## Maintenance
+
+[Shashwat Mishra](https://github.com/shashwatmishra18) is the primary maintainer. [Open a reproducible issue](https://github.com/shashwatmishra18/RESQ-AI/issues/new) or add a short [first-run report](https://github.com/shashwatmishra18/RESQ-AI/issues/18). The [MIT license](LICENSE) applies to original project materials. Dependencies retain their own licenses.

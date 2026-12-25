@@ -3,7 +3,7 @@
 ## Requirements
 
 - Windows PowerShell 5.1 or newer.
-- Python 3.12 available through the Python Launcher (`py -3.12`).
+- Python 3.12 available through the Python Launcher (`py -3.12`) or as `python.exe` when the launcher is absent.
 - Node.js 22.12 or newer and npm.
 - The repository's locally trained model artifact under `backend/ml_artifacts/`.
 
@@ -46,7 +46,19 @@ With the services running:
 
 The preflight endpoint probes are GET-only. Its SQLite check opens an existing database in read-only mode. See [Demo Preflight](DEMO_PREFLIGHT.md).
 
-## Acceptance run
+## Reproduce the browser replay
+
+The [interactive replay](https://shashwatmishra18.github.io/RESQ-AI/) shows recorded cases on a schematic map. After local setup you can run the two cases against the full backend without starting the UI.
+
+```powershell
+.\backend\.venv\Scripts\python.exe .\backend\demo_acceptance_rc1.py
+```
+
+Look for `PASS` in the output. Inspect `artifacts/part14-rc1-acceptance/acceptance-report.md` from the repository root. A successful run checks a detour after one closure and zero missions after all roads close. This run uses a disposable database. The interactive Guided Demo below uses different timing.
+
+For a quick startup check, `.\scripts\start-resq-ai.ps1 -CheckOnly` launches both services, probes their local URLs and stops the processes it started.
+
+## Longer acceptance run
 
 ```powershell
 .\backend\.venv\Scripts\python.exe .\backend\demo_acceptance_part10.py --test-commander-actions
