@@ -1,6 +1,6 @@
 # RESQ-AI
 
-[![Build and tests](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml) · [Run the demo](#try-the-local-demo) · [Report your experience](https://github.com/shashwatmishra18/RESQ-AI/issues/18) · [MIT license](LICENSE)
+[![Build and tests](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/shashwatmishra18/RESQ-AI/actions/workflows/ci.yml) · [**Try the route replay ↗**](https://shashwatmishra18.github.io/RESQ-AI/) · [Run locally](#try-the-local-demo) · [Report your experience](https://github.com/shashwatmishra18/RESQ-AI/issues/18) · [MIT license](LICENSE)
 
 **What should a route planner do when the last road closes?** RESQ-AI lets you test that question in a fictional city. Run a flood simulation, inspect a local model’s predictions and compare proposed routes before approving a simulated mission.
 
@@ -9,13 +9,15 @@
 | [A · Block one road](docs/DEMO_A_POSITIVE_RESCUE.md) | The moving unit stops. A detour starts from its saved position and requires approval. |
 | [B · Close all roads](docs/DEMO_B_UNREACHABLE_ROUTES.md) | Buildings are still affected. The planner explains why it cannot assign a ground unit and creates zero missions. |
 
+The [browser replay](https://shashwatmishra18.github.io/RESQ-AI/) illustrates recorded results with a schematic of the seeded city. The full simulator and ML model run locally. [Source](preview/index.html) · [Contribute](CONTRIBUTING.md)
+
 > This student project uses synthetic data. Do not use it for real emergency response, navigation or flood forecasting.
 
 ![RESQ-AI Command Center and Riverside Digital Twin](docs/evidence/part15/screenshots/command-center-baseline-1536x912.jpg)
 
 ## Try the local demo
 
-The fastest supported setup is Windows PowerShell with Python 3.12 and Node.js 22.12 or newer:
+Use Windows PowerShell with Python 3.12 and Node.js 22.12 or newer. From a fresh checkout, run the following commands in the repository root.
 
 ```powershell
 .\scripts\setup-resq-ai.ps1
@@ -62,13 +64,13 @@ See the [architecture overview](docs/RESQ_AI_ARCHITECTURE_OVERVIEW.md) for edita
 
 ## Evidence and research
 
-Part 15 adds a reproducible ten-group synthetic evaluation with JSON/CSV/Markdown output, a model reliability plot, a genuine local-browser screenshot gallery, and a complete Innotech/portfolio documentation set.
+Reproduce the ten-group synthetic evaluation and inspect the generated JSON, CSV and Markdown reports. The [model card](docs/ML_RELIABILITY_MODEL_CARD.md) explains how to read the calibration results.
 
 ```powershell
 .\backend\.venv\Scripts\python.exe .\backend\run_part15_evaluation.py
 ```
 
-The historical Part 15 run took 3,768.693 ms. The Part 16 release-hardening rerun took **2,245.968 ms** across ten groups: the optimized priority objective improved in 8 groups, tied within the symmetric ±0.01 tolerance in 2, and was lower in 0. Two groups had zero assignments; the all-roads-closed case correctly produced zero. The regenerated evidence is in [Scientific Evaluation](docs/SCIENTIFIC_EVALUATION.md) and the per-case [CSV](docs/evidence/part15/scientific_evaluation.csv). Results are synthetic, configuration-specific measurements, not real-world rescue-effectiveness claims.
+In the recorded ten-group run, the optimized priority score improved in eight cases and tied in two within a tolerance of ±0.01. Two groups had zero assignments; the all-roads-closed case correctly produced zero. The regenerated evidence is in [Scientific Evaluation](docs/SCIENTIFIC_EVALUATION.md) and the per-case [CSV](docs/evidence/part15/scientific_evaluation.csv). Results are synthetic, configuration-specific measurements, not real-world rescue-effectiveness claims.
 
 The ML dataset contains 72 synthetic scenario groups (42 train, 15 validation, 15 untouched test); each prediction horizon covers six future five-minute ticks. Grouped validation keeps correlated steps from one scenario together. Platt calibration was adopted through a nested grouped development gate. The untouched synthetic test Brier score was 0.030526 raw and 0.027917 calibrated; log loss was 0.106666 raw and 0.094190 calibrated. This is not calibration against real disaster outcomes. Details and reliability plots are linked in [Scientific Evaluation](docs/SCIENTIFIC_EVALUATION.md) and the [model card](docs/ML_RELIABILITY_MODEL_CARD.md).
 
@@ -98,11 +100,11 @@ From the repository root, using the installed local environment:
 ```powershell
 .\backend\.venv\Scripts\python.exe -m pytest --basetemp=.pytest-tmp-part15
 Push-Location frontend
-npm test -- --reporter=dot
-npm run lint
-npm run typecheck
-npm run generate-api
-npm run build
+npm.cmd test -- --reporter=dot
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run generate-api
+npm.cmd run build
 Pop-Location
 ```
 

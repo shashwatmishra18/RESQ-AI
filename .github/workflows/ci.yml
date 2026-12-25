@@ -56,7 +56,7 @@ jobs:
           .\scripts\setup-resq-ai.ps1
           .\backend\.venv\Scripts\python.exe .\backend\demo_acceptance_rc1.py
           if ($LASTEXITCODE -ne 0) { throw 'Routing walkthrough failed.' }
-          Get-Content .\artifacts\part14-rc1-acceptance\acceptance-report.md
+          Get-Content -Encoding UTF8 .\artifacts\part14-rc1-acceptance\acceptance-report.md
       - name: Probe UI and API in a checkout with spaces
         working-directory: 'RESQ checkout'
         shell: powershell

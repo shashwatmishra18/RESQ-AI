@@ -18,4 +18,4 @@ The real router proposed `road-ew-1 → road-ns-5 → road-ew-2`, avoiding the c
 
 ## Reproduction
 
-Run `backend/.venv/Scripts/python.exe backend/demo_acceptance_rc1.py`. The command creates and deletes a temporary operational SQLite database and emits JSON/Markdown evidence in the ignored `backend/artifacts/part14-rc1-acceptance/` folder. Scenario and mission IDs vary by run; seed, forcing, tick, assignments and route behavior are deterministic. Do not imply occupants were rescued or that the route is field-safe.
+From the repository root, run `backend/.venv/Scripts/python.exe backend/demo_acceptance_rc1.py`. The command creates and deletes a temporary operational SQLite database and emits JSON/Markdown evidence in the ignored `artifacts/part14-rc1-acceptance/` folder. Scenario and mission IDs vary by run; seed, forcing, tick, assignments and route behavior are deterministic. Do not imply occupants were rescued or that the route is field-safe.
