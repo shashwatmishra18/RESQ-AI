@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RESQ-AI · Riverside route lab</title>
+<meta name="description" content="Close a bridge and compare two recorded route-planning experiments in a fictional flooded city.">
+<meta name="theme-color" content="#0b252f">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071c26;color:#eff9f9;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-underline-offset:4px}button{font:inherit;cursor:pointer}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #ffd69b;outline-offset:4px}
+main,header,footer{width:min(1190px,92%);margin:auto}header,.brand,nav,.bar,.stats,.label,footer,.key{display:flex;align-items:center;gap:18px}header,.bar,footer{justify-content:space-between}header{height:76px;border-bottom:1px solid #29424d}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750;gap:10px}.brand svg{width:30px}nav a{font-size:14px;text-decoration:none;color:#c9e3e5}nav a:last-child{border:1px solid #53737c;border-radius:8px;padding:8px 12px}a:hover{color:#66e8c3}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,3.8vw,51px);line-height:1.08;letter-spacing:-.045em;margin:13px 0 15px;font-weight:650}p{color:#b4cbd3}.label,.tag,.metric small,.step small{font:600 11px/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.12em}.label{gap:8px;color:#77e4c9}.label:before{content:'';width:8px;height:8px;border-radius:50%;background:#6ce7c1}
+.intro{padding:34px 0 26px}.workspace{display:grid;grid-template-columns:1.87fr 1fr;gap:20px;align-items:start}
+.map,.panel{border:1px solid #31505c;border-radius:18px;background:#0c2834;overflow:hidden}.bar{padding:16px 21px;gap:12px;border-bottom:1px solid #2b4b58}.bar strong{font-size:15px}.tag{font-weight:500;color:#aec8d2;letter-spacing:.05em}.map svg{width:100%;display:block;background:#0b202b}.key{padding:15px 19px;flex-wrap:wrap;color:#bfced4;font-size:13px;gap:17px}.key span{display:flex;align-items:center;gap:7px}.key i{display:block;width:15px;height:4px;border-radius:3px}.panel{padding:22px 23px}.panel h2{margin:0 0 16px;font-size:20px;letter-spacing:-.03em}.steps{display:grid;gap:8px}.step{display:flex;align-items:center;text-align:left;gap:11px;border:1px solid #365866;border-radius:10px;padding:12px 14px;background:#0c2733;color:#deedf0;line-height:1.3;font-weight:600;font-size:15px}.step:hover{background:#123d48}.step small{color:#b1cbd4;font-weight:500}.step[aria-pressed=true]{border-color:#64e5c4;background:#143f43;color:#8df4d6}.step[aria-pressed=true] small{color:#8df4d6}.step[aria-pressed=true]::after{content:'✓';margin-left:auto}
+.stats{margin:20px 0 16px;gap:8px;align-items:start}.metric{flex:1}.metric small{display:block;color:#a2bec8;font-size:10px}.metric b{display:block;font-size:clamp(22px,2vw,30px);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#details{color:#bcd3db;font-size:15px;min-height:90px}#result{border-top:1px solid #30505b;margin-top:21px}#decision{font-weight:650;letter-spacing:-.015em;color:#89edcf;margin-bottom:6px;font-size:18px}
+#next{border:0;text-align:center;border-radius:10px;padding:13px;color:#092c30;font-size:15px;background:#80efd1;width:100%;font-weight:700;margin:18px 0 0}#next:hover{background:#b9fae9}footer{padding:23px 0 30px;font-size:13px;color:#a5bec8;flex-wrap:wrap;gap:10px}footer a{color:#cae4ed}.maptext{font:600 13px system-ui;fill:#f3fcff;paint-order:stroke;stroke:#0b2631;stroke-width:4;stroke-linejoin:round}
+@media(max-width:870px){.workspace{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,1fr)}.step{padding:12px;font-size:14px;display:block}.step small{display:block;margin-bottom:6px}.step[aria-pressed=true]::after{display:none}#details{min-height:0}.stats{margin-top:14px}.panel{padding:18px}.intro{padding:22px 0 19px}.map svg{max-height:430px}.panel h2{font-size:18px}.workspace{gap:12px}header{height:64px}nav{gap:11px}nav a{font-size:13px}}
+@media(max-width:520px){h1{font-size:30px}.intro p{font-size:14px}.panel h2{display:none}.panel{padding:14px}.bar,.key{padding:10px 12px}.key{font-size:11px;gap:10px}.tag{font-size:10px}.step{font-size:13px;padding:10px 8px}.metric b{font-size:22px}.brand{font-size:17px;gap:6px}.brand svg{width:24px}nav a:last-child{padding:7px 9px}#result{margin-top:14px}.maptext{font-size:19px}.intro{padding-top:20px}.bar strong{font-size:13px}footer{padding-bottom:26px}}
+</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#71e5c1" d="M11 1h10v10h10v10H21v10H11V21H1V11h10z"/><path d="M5 16h7l3-6 3 11 2-5h7" fill="none" stroke="#0b2933" stroke-width="2.4"/></svg>RESQ-AI</div><nav><a href="https://github.com/shashwatmishra18/RESQ-AI">GitHub ↗</a><a href="https://github.com/shashwatmishra18/RESQ-AI/issues/18">Give feedback</a></nav></header>
+<main><div class="intro"><div class="label">Riverside &nbsp; / &nbsp; Simulation replay</div><h1>What if the last road closes?</h1><p>Compare a detour with a second experiment where every road is blocked. All locations are fictional.</p></div>
+<div class="workspace"><section class="map" aria-label="Riverside street map"><div class="bar"><strong>Riverside, seed 2026</strong><span class="tag">Flood tick 06 · 30 mm/h</span></div>
+<svg viewBox="0 0 690 474" role="img" aria-labelledby="maptitle mapdesc"><title id="maptitle">Schematic map of Riverside</title><desc id="mapdesc">Medic 02 starts south of the canal. Northbank 26 is on the other side.</desc>
+<defs><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13V0H13" stroke="#24404a" stroke-width=".6" fill="none"/></pattern><pattern id="water" width="22" height="9" patternUnits="userSpaceOnUse"><path d="M0 5Q5 1 11 5T22 5" stroke="#49b5cc" opacity=".38" fill="none"/></pattern></defs>
+<rect width="690" height="474" fill="url(#grid)"/><g id="base"></g><g id="routes"></g>
+<text x="345" y="243" text-anchor="middle" font-size="12" fill="#b1dfea" letter-spacing="3" font-weight="600">RIVERSIDE CANAL</text>
+<g transform="translate(651 32)"><path fill="#d5ebef" d="M0 -14L7 6L0 2L-7 6Z"/><text y="21" fill="#deeff4" text-anchor="middle" font-size="12">N</text></g>
+</svg><div class="key"><span><i style="background:#76edc8"></i>Original route</span><span><i style="background:#ffcc69"></i>Detour</span><span><i style="background:#ff8176"></i>Closed</span></div></section>
+<section class="panel" aria-label="Replay controls"><h2>Choose a road condition</h2>
+<div class="steps"><button class="step" data-step="0" aria-pressed="true"><small>01</small>Original route</button><button class="step" data-step="1" aria-pressed="false"><small>02</small>Close 1 Avenue</button><button class="step" data-step="2" aria-pressed="false"><small>03</small>Close all roads</button></div>
+<div id="result" aria-live="polite"><div class="stats"><div class="metric"><small id="metricLabel">Route length</small><b id="metric"></b></div><div class="metric"><small>Buildings affected</small><b>10</b></div></div>
+<div id="decision"></div><p id="details"></p></div><button id="next"></button></section></div>
+<noscript>Enable JavaScript to switch cases or read the two experiment reports below.</noscript>
+</main>
+<footer><span>Recorded scenarios · Educational use only · No live dispatch or forecasting</span><span><a href="https://github.com/shashwatmishra18/RESQ-AI/blob/main/docs/DEMO_A_POSITIVE_RESCUE.md">Experiment A</a> &nbsp;·&nbsp; <a href="https://github.com/shashwatmishra18/RESQ-AI/blob/main/docs/DEMO_B_UNREACHABLE_ROUTES.md">Experiment B</a></span></footer>
+<script>
+'use strict';
+// Rounded building footprints and trees from frontend/src/test/fixtures/city.json (seed 2026).
+const buildings=[[-231,-167,30,21,18],[-185,-167,32,23,18],[-231,-133,29,22,18],[-185,-133,24,19,18],[-231,-77,26,20,7],[-185,-77,29,25,11],[-231,-43,25,21,7],[-185,-43,31,21,11],[-231,133,28,23,14],[-185,133,29,23,18],[-231,167,24,25,7],[-185,167,31,24,18],[-127,-167,30,23,11],[-81,-167,29,22,7],[-127,-133,26,20,18],[-81,-133,23,20,18],[-127,-77,26,22,14],[-81,-77,25,26,14],[-127,-43,22,25,18],[-81,-43,25,21,7],[-127,43,27,24,11],[-81,43,31,25,7],[-127,77,24,23,7],[-81,77,27,22,18],[-127,133,30,20,14],[-81,133,32,21,18],[-127,167,28,19,14],[-81,167,28,24,11],[-23,-167,24,26,14],[23,-167,30,25,40],[-23,-133,27,24,25],[23,-133,28,23,36],[-23,-77,30,20,22],[23,-77,32,21,43],[-23,-43,24,23,25],[23,-43,27,19,29],[-23,43,32,20,11],[23,43,27,25,11],[-23,77,23,19,7],[23,77,24,21,7],[-23,133,27,22,11],[23,133,29,20,14],[-23,167,30,22,18],[23,167,30,19,11],[81,-77,27,24,25],[127,-77,25,24,32],[81,-43,31,20,36],[127,-43,28,21,32],[81,43,25,21,18],[127,43,23,21,14],[81,77,24,23,18],[127,77,30,23,7],[81,133,25,21,18],[127,133,27,24,18],[81,167,24,22,7],[127,167,29,22,14],[185,-167,25,22,14],[231,-167,32,25,22],[185,-133,28,24,25],[231,-133,31,19,40],[185,-77,32,21,25],[231,-77,26,25,36],[185,-43,27,21,36],[231,-43,32,19,36],[185,43,30,23,14],[231,43,30,20,11],[185,77,25,22,11],[231,77,31,20,11],[185,133,30,22,11],[231,133,28,21,11],[185,167,31,21,7],[231,167,30,21,11]];
+const trees=[[-211,70],[-202,79],[-234,78],[-197,63],[-231,74],[-180,44],[-183,38],[-203,70],[-187,62],[-231,80],[-232,82],[-208,61],[-215,82],[-229,50],[-177,66],[-178,79],[95,-147],[106,-142],[86,-146],[123,-137],[115,-161],[121,-173],[92,-130],[133,-145],[104,-130],[75,-146],[73,-144],[131,-140],[133,-158],[91,-132],[134,-150],[79,-149]];
+const node=id=>document.getElementById(id);
+const roads=[85,189,293,397,501,605];
+const cross=[37,137,337,437];
+const svg=(type,attributes)=>'<'+type+' '+attributes+' />';
+function baseMap(){
+  let m='<rect x="0" y="214" width="690" height="46" fill="#145776"/><rect y="214" width="690" height="46" fill="url(#water)"/>';
+  for(const [x,y] of trees)m+=svg('circle','cx="'+(345+x)+'" cy="'+(237-y)+'" r="4.5" fill="#326657" stroke="#468a72"');
+  for(const [x,y,w,h,z] of buildings){
+    let a=Math.round(345+x-w/2),b=Math.round(237-y-h/2);
+    m+='<g transform="translate('+a+' '+b+')"><rect width="'+w+'" height="'+h+'" y="3" rx="2" fill="#051922"/><rect width="'+w+'" height="'+h+'" rx="2" stroke="#44636d" fill="'+(z>14?'#345563':'#233f50')+'"/><path d="M3 3h'+(w-6)+'" stroke="#5b7880" stroke-width="1.1"/></g>';
+  }
+  for(const x of roads)m+='<path d="M'+x+' 0v474" stroke="#36515d" stroke-width="14"/><path d="M'+x+' 213v48" stroke="#6f8e97" stroke-width="18"/>';
+  for(const y of cross)m+='<path d="M0 '+y+'h690" stroke="#36515d" stroke-width="14"/>';
+  for(const x of roads)m+='<path d="M'+x+' 0v474" stroke="#8fa3aa" stroke-dasharray="4 6"/>';
+  for(const y of cross)m+='<path d="M0 '+y+'h690" stroke="#8fa3aa" stroke-dasharray="4 6"/>';
+  node('base').innerHTML=m;
+}
+const cards=[
+  ['Mission time','17 sec','Medic 02 is moving','The unit has travelled 91.7 m along its route to Northbank 26. It needs the 1 Avenue bridge to cross the canal.','Close 1 Avenue →'],
+  ['Revised route','1,053.6 m','A detour needs approval','The unit stops at its saved position. The planner proposes a longer route via 6 Avenue. In the simulator, a person must approve this change.','Try all roads closed →'],
+  ['Assignments','0','No ground route is available','In this separate run all ten roads are closed. Ten buildings are affected, but no unit can reach them by road. The planner creates no missions.','↺ Restart the replay']
+];
+function block(x,y){return '<g transform="translate('+x+' '+y+')"><circle r="12" fill="#4a252f" stroke="#ff8176" stroke-width="2.5"/><path d="M-5 -5L5 5M-5 5L5 -5" stroke="#ff9e90" stroke-width="3" stroke-linecap="round"/></g>'}
+function pin(x,y,c,t,tx,ty){return '<circle cx="'+x+'" cy="'+y+'" r="15" stroke="'+c+'" stroke-width="2" fill="'+c+'" fill-opacity=".25"/><circle cx="'+x+'" cy="'+y+'" r="7" fill="'+c+'" stroke="#0a1b21" stroke-width="3"/><text class="maptext" x="'+tx+'" y="'+ty+'">'+t+'</text>'}
+let index=0;
+function show(i){
+  index=i;
+  const [label,value,title,detail,cta]=cards[i];
+  node('metricLabel').textContent=label;node('metric').textContent=value;node('decision').textContent=title;
+  node('details').textContent=detail;node('next').textContent=cta;node('mapdesc').textContent=title+'. '+detail;
+  const color=['#76edc8','#ffcc69','#ff8176'][i];
+  node('decision').style.color=color;
+  document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===i)));
+  const path=i===0?'M127 337H85V137H264V194':'M127 337H605V137H264V194';
+  let route='';
+  if(i<2){
+    route='<path d="'+path+'" stroke="#041923" fill="none" stroke-width="12" stroke-linejoin="round"/><path d="'+path+'" stroke="'+color+'" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" '+(i?'stroke-dasharray="12 6"':'')+'/>';
+    route+='<path d="M189 307V337H127" fill="none" stroke="#76edc8" stroke-opacity=".68" stroke-width="5"/>';
+    route+=pin(127,337,'#88efd3','Medic 02',98,373);
+  }
+  if(i===1)route+=block(85,237);
+  if(i===2){
+    for(const x of roads)route+=block(x,237);
+    for(const y of cross)route+=block(345,y);
+  }
+  route+=pin(264,194,'#f1fcff','Northbank 26',285,190);
+  route+='<text class="maptext" x="24" y="109">1 Ave</text><text class="maptext" x="616" y="109">6 Ave</text>';
+  node('routes').innerHTML=route;
+}
+baseMap();document.querySelectorAll('[data-step]').forEach(btn=>btn.addEventListener('click',()=>show(Number(btn.dataset.step))));
+node('next').addEventListener('click',()=>show((index+1)%3));show(0);
+</script></body></html>
