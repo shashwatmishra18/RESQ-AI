@@ -73,14 +73,29 @@ try {
     Write-Host 'Backend health: http://127.0.0.1:8000/api/v1/health'
     if ($CheckOnly) { return }
     Write-Host 'Press Ctrl+C to stop both local services.'
-    while ($children | Where-Object { -not $_.HasExited }) { Start-Sleep -Milliseconds 500 }
+    while (-not ($children | Where-Object { $_.HasExited })) { Start-Sleep -Milliseconds 500 }
     throw 'A RESQ-AI service stopped unexpectedly.'
 }
 finally {
+    # Stop Vite before its API. A short-lived Vite helper may disappear while
+    # taskkill walks the process tree. In Windows PowerShell, redirecting that
+    # diagnostic with 2>$null can throw and skip cleanup of the other service.
+    $failures = @()
+    $children.Reverse()
     foreach ($process in $children) {
-        if (-not $process.HasExited) {
-            & taskkill.exe /PID $process.Id /T /F 2>$null | Out-Null
-            $process.WaitForExit(5000) | Out-Null
+        try {
+            for ($attempt = 1; $attempt -le 2 -and -not $process.HasExited; $attempt++) {
+                $stop = Start-Process -FilePath "$env:SystemRoot\System32\taskkill.exe" -ArgumentList @('/PID', $process.Id, '/T', '/F') -WindowStyle Hidden -PassThru -Wait
+                if ($process.WaitForExit(2500)) { break }
+            }
+            if (-not $process.HasExited) {
+                $failures += "Process $($process.Id) is still running (taskkill exit $($stop.ExitCode))."
+            }
+        } catch {
+            if (-not $process.HasExited) { $failures += "Could not stop process $($process.Id). $($_.Exception.Message)" }
+        } finally {
+            $process.Dispose()
         }
     }
+    if ($failures.Count) { throw ($failures -join ' ') }
 }
