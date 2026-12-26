@@ -20,6 +20,17 @@ HOST = "127.0.0.1"
 SETUP = "Run bash scripts/setup-resq-ai.sh first."
 
 
+# A launcher may inherit an ignored SIGINT from a non-interactive parent.
+# Record the request instead of raising asynchronously inside Popen, HTTP
+# parsing or cleanup, so every started process has a handle we can stop.
+stopping = False
+
+
+def request_stop(signum, frame):
+    global stopping
+    stopping = True
+
+
 def preflight(port):
     if sys.version_info[:2] != (3, 12):
         sys.exit("The virtual environment must use Python 3.12. " + SETUP)
@@ -56,6 +67,8 @@ def preflight(port):
 
 
 def check_running(services):
+    if stopping:
+        raise KeyboardInterrupt
     for name, process in services.items():
         if process.poll() is not None:
             sys.exit(f"{name} exited with code {process.returncode}. Check the log above. {SETUP}")
@@ -95,23 +108,26 @@ def main():
         vite.append("preview")
     vite.extend(["--strictPort", "--host", HOST, "--port", str(port)])
     services = {}
-    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    signal.signal(signal.SIGINT, request_stop)
+    signal.signal(signal.SIGTERM, request_stop)
     try:
         services["API"] = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "app.main:app", "--host", HOST, "--port", "8000"],
             cwd=BACKEND, start_new_session=True,
         )
         wait_ready(services, 8000, "/api/v1/health")
+        check_running(services)
         services["UI"] = subprocess.Popen(vite, cwd=FRONTEND, start_new_session=True)
         wait_ready(services, port, "/")
         wait_ready(services, port, "/api/v1/health")
         print(f"RESQ-AI is ready at http://{HOST}:{port}. Press Ctrl+C to stop.", flush=True)
-        while not args.check_only:
-            time.sleep(0.5)
+        while not args.check_only and not stopping:
             check_running(services)
+            time.sleep(0.25)
     except KeyboardInterrupt:
-        print("Stopping RESQ-AI.")
+        pass
     finally:
+        print("Stopping RESQ-AI.", flush=True)
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         for process in reversed(list(services.values())):
