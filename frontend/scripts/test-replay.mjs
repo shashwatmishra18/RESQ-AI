@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { URL } from "node:url";
 import { JSDOM } from "jsdom";
 
 const source = readFileSync(new URL("../../preview/index.html", import.meta.url), "utf8");
