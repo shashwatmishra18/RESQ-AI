@@ -40,9 +40,21 @@ def test_clean_checkout_reproduces_both_scenarios(tmp_path, monkeypatch):
     report = json.loads((out / "acceptance-report.json").read_text(encoding="utf-8"))
     assert report["status"] == "PASS"
     mission = report["missions"]["demo_a"]
+    assert (mission["unit_id"], mission["destination_id"]) == ("unit-2", "building-1-2-1")
     assert mission["closed_road_id"] not in mission["replacement_road_ids"]
     assert mission["resource_after_return"] == "available"
     closed = report["scenarios"]["demo_b"]
-    assert closed["affected_buildings"] > 0
+    assert closed["affected_buildings"] == closed["current_destination_count"] == 10
+    assert closed["future_only_destination_count"] == 2
+    assert closed["unreachable_count"] == 12
     assert closed["assignments"] == closed["mission_records"] == 0
     assert original.read_bytes() == b"do not use this database"
+
+
+def test_replay_uses_the_documented_mission_in_either_order():
+    route = {"road_ids": ["road-ew-1", "road-ns-0", "road-ew-2"]}
+    medic = {"unit_id": "unit-2", "destination_id": "building-1-2-1", "route": route}
+    other = {**medic, "unit_id": "unit-1"}
+    assert acceptance.replay_mission([other, medic]) is medic
+    assert acceptance.replay_mission([medic, other]) is medic
+    assert acceptance.replay_mission([other]) is None

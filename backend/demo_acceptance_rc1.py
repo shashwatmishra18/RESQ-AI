@@ -22,6 +22,15 @@ class AcceptanceFailure(RuntimeError):
     pass
 
 
+def replay_mission(missions):
+    """Match the unit and target in the public replay, regardless of DB row order."""
+    return next((
+        row for row in missions
+        if row["unit_id"] == "unit-2" and row["destination_id"] == "building-1-2-1"
+        and len(row["route"].get("road_ids", [])) >= 3
+    ), None)
+
+
 class Runner:
     def __init__(self):
         self.report = {
@@ -106,8 +115,8 @@ class Runner:
             self.require(approved["status"] == "approved", "Commander approval was not persisted.")
             mission_rows = self.response(client.get(f"/api/v1/scenarios/{sid}/missions?epoch={state['epoch']}"), 200, "approved missions")
             self.require(mission_rows and all(row["status"] == "ready" for row in mission_rows), "Approval did not create ready missions.")
-            mission = next((row for row in mission_rows if row["unit_id"] in {item["unit_id"] for item in multi_road} and len(row["route"].get("road_ids", [])) >= 3), None)
-            self.require(mission is not None, "No approved mission retained the multi-corridor route.")
+            mission = replay_mission(mission_rows)
+            self.require(mission is not None, "The documented Medic 02 route to Northbank 26 is missing.")
             self.check("human_approval_and_mission_creation", f"Plan explicitly approved; {len(mission_rows)} ready missions persisted without auto-dispatch.", started)
 
             started = time.perf_counter()
@@ -129,7 +138,14 @@ class Runner:
                 live = next(row for row in movement["missions"] if row["mission_id"] == mission["mission_id"])
             self.require(live["traversed_distance_m"] >= 90 and live["traversed_distance_m"] <= 130, f"Expected the unit part-way along the first corridor before closure; got {live['traversed_distance_m']:.1f} m.")
             self.report["missions"]["demo_a"].update({"distance_before_closure_m":live["traversed_distance_m"],"position_before_closure":live["position"],"route_segment_before_closure":live["route_segment_index"]})
-            self.check("authoritative_road_movement", f"Clock advanced 17 s to {live['traversed_distance_m']:.1f} m on saved route geometry.")
+            elapsed = movement["clock"]["seconds"] - dispatched["dispatch_clock_seconds"]
+            self.report["missions"]["demo_a"]["seconds_before_closure"] = elapsed
+            self.check(
+                "authoritative_road_movement",
+                f"{mission['unit_id']} to {mission['destination_id']}, original route "
+                f"{mission['total_distance_m']:.1f} m. Clock advanced {elapsed} s to "
+                f"{live['traversed_distance_m']:.1f} m on saved route geometry.",
+            )
 
             close_road_id = mission["route"]["road_ids"][1]
             closure = self.response(client.post(f"/api/v1/scenarios/{sid}/road-closures", json={"road_id":close_road_id,"reason":"RC1 Demo A planned downstream disruption"}), 200, "relevant closure")
@@ -194,7 +210,24 @@ class Runner:
             missions_b = self.response(client.get(f"/api/v1/scenarios/{sid_b}/missions?epoch={state_b['epoch']}"), 200, "Demo B mission records")
             self.require(not missions_b, "Demo B created an unsupported mission despite all modeled corridors being closed.")
             self.report["scenarios"]["demo_b"] = {"id":sid_b,"seed":2026,"rainfall_mm_h":30,"river_level_m":0.6,"drainage_effectiveness":0.2,"ticks":6,"affected_buildings":state_b["affected_buildings"],"closed_corridors":len(generate_city(2026).roads),"assignments":len(plan_b["missions"]),"mission_records":len(missions_b),"unreachable_count":len(plan_b["unreachable"]),"sample_reason":plan_b["unreachable"][0]["reason"]}
-            self.check("demo_b_honest_unreachable", f"All {len(generate_city(2026).roads)} modeled roads closed; {state_b['affected_buildings']} buildings exposed; 0 assignments, 0 mission rows; reason: {plan_b['unreachable'][0]['reason']}")
+            current = {row["building_id"] for row in plan_b["priorities"] if row["current_exposed"]}
+            future_only = {
+                row["building_id"] for row in plan_b["priorities"]
+                if row["predicted_future_exposed"] and not row["current_exposed"]
+            }
+            unavailable = {row["building_id"] for row in plan_b["unreachable"]}
+            self.require(current | future_only == unavailable, "A closed-road destination is missing or unexpected.")
+            self.report["scenarios"]["demo_b"].update({
+                "current_destination_count": len(current),
+                "future_only_destination_count": len(future_only),
+            })
+            self.check(
+                "demo_b_honest_unreachable",
+                f"All {len(generate_city(2026).roads)} modeled roads closed. "
+                f"{len(unavailable)} unreachable destinations ({len(current)} currently exposed, "
+                f"{len(future_only)} predicted only), 0 assignments, 0 mission rows. "
+                f"Reason: {plan_b['unreachable'][0]['reason']}",
+            )
 
             before = self.response(client.get(f"/api/v1/scenarios/{sid_b}/events"), 200, "Demo B event evidence")
             self.report["evidence"] = {"demo_a_plan_id":plan["plan_id"],"demo_a_mission_id":mission["mission_id"],"demo_a_event_count":len(replay["events"]),"demo_b_event_count":len(before),"all_mutations_disposable":True}
