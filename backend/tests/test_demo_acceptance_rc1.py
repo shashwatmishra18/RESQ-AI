@@ -41,6 +41,13 @@ def test_clean_checkout_reproduces_both_scenarios(tmp_path, monkeypatch):
     assert report["status"] == "PASS"
     mission = report["missions"]["demo_a"]
     assert (mission["unit_id"], mission["destination_id"]) == ("unit-2", "building-1-2-1")
+    # Keep the public recording reproducible to the precision shown in the browser.
+    assert mission["seconds_before_closure"] == 29
+    assert round(mission["original_distance_m"], 1) == 606.0
+    assert round(mission["distance_before_closure_m"], 1) == 91.7
+    assert round(mission["replacement_distance_m"], 1) == 1053.6
+    assert mission["closed_road_id"] == "road-ns-0"
+    assert mission["replacement_road_ids"] == ["road-ew-1", "road-ns-5", "road-ew-2"]
     assert mission["closed_road_id"] not in mission["replacement_road_ids"]
     assert mission["resource_after_return"] == "available"
     closed = report["scenarios"]["demo_b"]
