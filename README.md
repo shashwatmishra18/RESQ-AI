@@ -17,7 +17,16 @@ The [browser replay](https://shashwatmishra18.github.io/RESQ-AI/) illustrates re
 
 ## Try the local demo
 
-Use Windows PowerShell with Python 3.12 and Node.js 22.12 or newer. From a fresh checkout, run the following commands in the repository root.
+Install Python 3.12 with venv support and Node.js 22.12 or newer with npm. From the repository root, run setup once and start the app whenever you need it.
+
+**Linux and macOS** (Bash)
+
+```bash
+./scripts/setup-resq-ai.sh
+./scripts/start-resq-ai.sh
+```
+
+**Windows** (PowerShell)
 
 ```powershell
 .\scripts\setup-resq-ai.ps1
@@ -30,9 +39,15 @@ The application works locally after dependencies are installed. No hosted infere
 
 ### Run the two experiments without a browser
 
-After setup, run this command from the repository root. The test starts its own temporary SQLite database, so the web server can stay off.
+After setup, run the command for your platform from the repository root. The test starts its own temporary SQLite database, so the web server can stay off.
+
+```bash
+# Linux and macOS
+backend/.venv/bin/python backend/demo_acceptance_rc1.py
+```
 
 ```powershell
+# Windows
 .\backend\.venv\Scripts\python.exe .\backend\demo_acceptance_rc1.py
 ```
 

@@ -2,14 +2,36 @@
 
 ## Requirements
 
-- Windows PowerShell 5.1 or newer.
-- Python 3.12 available through the Python Launcher (`py -3.12`) or as `python.exe` when the launcher is absent.
+- Linux or macOS with Bash 3.2 or newer, or Windows with PowerShell 5.1 or newer.
+- Python 3.12 with venv support. On Linux and macOS use `python3.12`, `python3` or `python` on PATH. On Windows use `py -3.12` or `python.exe` when the launcher is absent.
 - Node.js 22.12 or newer and npm.
 - The repository's locally trained model artifact under `backend/ml_artifacts/`.
 
 Internet is needed for first-time package installation. Runtime app assets, fonts, maps, model inference and API calls are local. This project is a fictional prototype and is not approved for real emergency operations.
 
-## First-time setup
+## Linux and macOS
+
+Run these commands in the project root. Prefix the scripts with `bash` if a ZIP extraction removed executable permissions.
+
+```bash
+./scripts/setup-resq-ai.sh
+./scripts/start-resq-ai.sh
+```
+
+Setup creates `backend/.venv`, installs pinned Python packages there and runs `npm ci` in `frontend`. The optional `--skip-install` flag only prepares the environment. Keep a separate virtual environment per platform. If a different Python version created the environment, move that directory aside first.
+
+Open http://127.0.0.1:5173. The launcher waits for the API on port 8000, then starts Vite and checks its API proxy. Press Ctrl+C in the launcher terminal to stop both services. If a port is occupied, stop the conflicting process before retrying. The launcher checks an existing SQLite database in read-only mode before startup. Use an absolute `RESQ_DB_PATH` to choose a separate database.
+
+| Task | Command |
+| --- | --- |
+| Start, verify and stop | `./scripts/start-resq-ai.sh --check-only` |
+| Build and preview on port 4173 | `./scripts/start-resq-ai.sh --mode production` |
+| Check the running development demo | `backend/.venv/bin/python scripts/demo_preflight.py` |
+| Run both recorded experiments with a disposable database | `backend/.venv/bin/python backend/demo_acceptance_rc1.py` |
+
+## Windows
+
+### First-time setup
 
 From the repository root:
 
@@ -19,7 +41,7 @@ From the repository root:
 
 This creates `backend/.venv` if missing, installs the pinned backend requirements there, and runs `npm ci` under `frontend`. It does not change global Python packages. To only verify/create environments without installing packages, use `-SkipInstall`.
 
-## Everyday development startup
+### Everyday development startup
 
 ```powershell
 .\scripts\start-resq-ai.ps1
@@ -27,7 +49,7 @@ This creates `backend/.venv` if missing, installs the pinned backend requirement
 
 Open http://127.0.0.1:5173. FastAPI is at http://127.0.0.1:8000. The launcher verifies its health before starting the frontend. Ctrl+C stops both child services. If port 8000 or 5173 is occupied, close the existing local service and rerun. The launcher never removes or resets SQLite data.
 
-## Production-built local demo
+### Production-built local demo
 
 ```powershell
 .\scripts\start-resq-ai.ps1 -Mode production
@@ -35,7 +57,7 @@ Open http://127.0.0.1:5173. FastAPI is at http://127.0.0.1:8000. The launcher ve
 
 This runs the production build first, then serves it locally at http://127.0.0.1:4173 while using the same local backend. `vite preview` is a local demonstration server, not a public deployment configuration.
 
-## Preflight and diagnostics
+### Preflight and diagnostics
 
 With the services running:
 
@@ -46,7 +68,7 @@ With the services running:
 
 The preflight endpoint probes are GET-only. Its SQLite check opens an existing database in read-only mode. See [Demo Preflight](DEMO_PREFLIGHT.md).
 
-## Reproduce the browser replay
+### Reproduce the browser replay
 
 The [interactive replay](https://shashwatmishra18.github.io/RESQ-AI/) shows recorded cases on a schematic map. After local setup you can run the two cases against the full backend without starting the UI.
 
@@ -58,7 +80,7 @@ Look for `PASS` in the output. Inspect `artifacts/part14-rc1-acceptance/acceptan
 
 For a quick startup check, `.\scripts\start-resq-ai.ps1 -CheckOnly` launches both services, probes their local URLs and stops the processes it started.
 
-## Longer acceptance run
+### Longer acceptance run
 
 ```powershell
 .\backend\.venv\Scripts\python.exe .\backend\demo_acceptance_part10.py --test-commander-actions

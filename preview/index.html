@@ -4,12 +4,16 @@
 <meta name="description" content="Close a bridge and compare two recorded route-planning experiments in a fictional flooded city.">
 <meta name="theme-color" content="#0b252f">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#071c26;color:#eff9f9;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-underline-offset:4px}button{font:inherit;cursor:pointer}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #ffd69b;outline-offset:4px}
+*{box-sizing:border-box}body{margin:0;background:#071c26;color:#eff9f9;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-underline-offset:4px}button{font:inherit;cursor:pointer}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffd69b;outline-offset:4px}
 main,header,footer{width:min(1190px,92%);margin:auto}header,.brand,nav,.bar,.stats,.label,footer,.key{display:flex;align-items:center;gap:18px}header,.bar,footer{justify-content:space-between}header{height:76px;border-bottom:1px solid #29424d}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750;gap:10px}.brand svg{width:30px}nav a{font-size:14px;text-decoration:none;color:#c9e3e5}nav a:last-child{border:1px solid #53737c;border-radius:8px;padding:8px 12px}a:hover{color:#66e8c3}
 h1,h2,p{margin:0}h1{font-size:clamp(30px,3.8vw,51px);line-height:1.08;letter-spacing:-.045em;margin:13px 0 15px;font-weight:650}p{color:#b4cbd3}.label,.tag,.metric small,.step small{font:600 11px/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.12em}.label{gap:8px;color:#77e4c9}.label:before{content:'';width:8px;height:8px;border-radius:50%;background:#6ce7c1}
 .intro{padding:34px 0 26px}.workspace{display:grid;grid-template-columns:1.87fr 1fr;gap:20px;align-items:start}
 .map,.panel{border:1px solid #31505c;border-radius:18px;background:#0c2834;overflow:hidden}.bar{padding:16px 21px;gap:12px;border-bottom:1px solid #2b4b58}.bar strong{font-size:15px}.tag{font-weight:500;color:#aec8d2;letter-spacing:.05em}.map svg{width:100%;display:block;background:#0b202b}.key{padding:15px 19px;flex-wrap:wrap;color:#bfced4;font-size:13px;gap:17px}.key span{display:flex;align-items:center;gap:7px}.key i{display:block;width:15px;height:4px;border-radius:3px}.panel{padding:22px 23px}.panel h2{margin:0 0 16px;font-size:20px;letter-spacing:-.03em}.steps{display:grid;gap:8px}.step{display:flex;align-items:center;text-align:left;gap:11px;border:1px solid #365866;border-radius:10px;padding:12px 14px;background:#0c2733;color:#deedf0;line-height:1.3;font-weight:600;font-size:15px}.step:hover{background:#123d48}.step small{color:#b1cbd4;font-weight:500}.step[aria-pressed=true]{border-color:#64e5c4;background:#143f43;color:#8df4d6}.step[aria-pressed=true] small{color:#8df4d6}.step[aria-pressed=true]::after{content:'✓';margin-left:auto}
 .stats{margin:20px 0 16px;gap:8px;align-items:start}.metric{flex:1}.metric small{display:block;color:#a2bec8;font-size:10px}.metric b{display:block;font-size:clamp(22px,2vw,30px);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#stats.closed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#constraints{font-size:14px;color:#bcd3db;margin-top:12px;border-top:1px solid #30505b;padding-top:12px}
+#constraints summary{color:#89edcf;cursor:pointer;font-weight:600;padding:6px 0}
+#constraints a{display:inline-block;margin-top:6px}
 #details{color:#bcd3db;font-size:15px;min-height:90px}#result{border-top:1px solid #30505b;margin-top:21px}#decision{font-weight:650;letter-spacing:-.015em;color:#89edcf;margin-bottom:6px;font-size:18px}
 #next{border:0;text-align:center;border-radius:10px;padding:13px;color:#092c30;font-size:15px;background:#80efd1;width:100%;font-weight:700;margin:18px 0 0}#next:hover{background:#b9fae9}footer{padding:23px 0 30px;font-size:13px;color:#a5bec8;flex-wrap:wrap;gap:10px}footer a{color:#cae4ed}.maptext{font:600 13px system-ui;fill:#f3fcff;paint-order:stroke;stroke:#0b2631;stroke-width:4;stroke-linejoin:round}
 @media(max-width:870px){.workspace{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,1fr)}.step{padding:12px;font-size:14px;display:block}.step small{display:block;margin-bottom:6px}.step[aria-pressed=true]::after{display:none}#details{min-height:0}.stats{margin-top:14px}.panel{padding:18px}.intro{padding:22px 0 19px}.map svg{max-height:430px}.panel h2{font-size:18px}.workspace{gap:12px}header{height:64px}nav{gap:11px}nav a{font-size:13px}}
@@ -26,8 +30,15 @@ h1,h2,p{margin:0}h1{font-size:clamp(30px,3.8vw,51px);line-height:1.08;letter-spa
 </svg><div class="key"><span><i style="background:#76edc8"></i>Original route</span><span><i style="background:#ffcc69"></i>Detour</span><span><i style="background:#ff8176"></i>Closed</span></div></section>
 <section class="panel" aria-label="Replay controls"><h2>Choose a road condition</h2>
 <div class="steps"><button class="step" data-step="0" aria-pressed="true"><small>01</small>Original route</button><button class="step" data-step="1" aria-pressed="false"><small>02</small>Close 1 Avenue</button><button class="step" data-step="2" aria-pressed="false"><small>03</small>Close all roads</button></div>
-<div id="result" aria-live="polite"><div class="stats"><div class="metric"><small id="metricLabel">Route length</small><b id="metric"></b></div><div class="metric"><small>Buildings affected</small><b>10</b></div></div>
-<div id="decision"></div><p id="details"></p></div><button id="next"></button></section></div>
+<div id="result" aria-live="polite"><div class="stats" id="stats"><div class="metric"><small id="metricLabel">Route length</small><b id="metric"></b></div><div class="metric"><small>Buildings affected</small><b>10</b></div>
+<div class="metric" id="unreachable" hidden><small>Unreachable destinations</small><b>12</b></div>
+<div class="metric" id="missions" hidden><small>Mission records</small><b>0</b></div></div>
+<div id="decision"></div><p id="details"></p></div>
+<details id="constraints" hidden>
+<summary>Why are 12 destinations unreachable?</summary>
+<p>Flood exposure counts buildings. The planner separately checks destinations for a connected route. It considers road closures, flooding, bridge conditions and each unit’s water depth limit. All ten roads were closed in this run.</p>
+<a href="https://github.com/shashwatmishra18/RESQ-AI/blob/main/docs/DEMO_B_UNREACHABLE_ROUTES.md">Read the recorded Demo B results</a>
+</details><button id="next"></button></section></div>
 <noscript>Enable JavaScript to switch cases or read the two experiment reports below.</noscript>
 </main>
 <footer><span>Recorded scenarios · Educational use only · No live dispatch or forecasting</span><span><a href="https://github.com/shashwatmishra18/RESQ-AI/blob/main/docs/DEMO_A_POSITIVE_RESCUE.md">Experiment A</a> &nbsp;·&nbsp; <a href="https://github.com/shashwatmishra18/RESQ-AI/blob/main/docs/DEMO_B_UNREACHABLE_ROUTES.md">Experiment B</a></span></footer>
@@ -56,7 +67,7 @@ function baseMap(){
 const cards=[
   ['Mission time','17 sec','Medic 02 is moving','The unit has travelled 91.7 m along its route to Northbank 26. It needs the 1 Avenue bridge to cross the canal.','Close 1 Avenue →'],
   ['Revised route','1,053.6 m','A detour needs approval','The unit stops at its saved position. The planner proposes a longer route via 6 Avenue. In the simulator, a person must approve this change.','Try all roads closed →'],
-  ['Assignments','0','No ground route is available','In this separate run all ten roads are closed. Ten buildings are affected, but no unit can reach them by road. The planner creates no missions.','↺ Restart the replay']
+  ['Assignments','0','No ground route is available','Recorded synthetic result for Demo B. With all ten roads closed, no ground unit could reach a destination. Educational use only.','↺ Restart the replay']
 ];
 function block(x,y){return '<g transform="translate('+x+' '+y+')"><circle r="12" fill="#4a252f" stroke="#ff8176" stroke-width="2.5"/><path d="M-5 -5L5 5M-5 5L5 -5" stroke="#ff9e90" stroke-width="3" stroke-linecap="round"/></g>'}
 function pin(x,y,c,t,tx,ty){return '<circle cx="'+x+'" cy="'+y+'" r="15" stroke="'+c+'" stroke-width="2" fill="'+c+'" fill-opacity=".25"/><circle cx="'+x+'" cy="'+y+'" r="7" fill="'+c+'" stroke="#0a1b21" stroke-width="3"/><text class="maptext" x="'+tx+'" y="'+ty+'">'+t+'</text>'}
@@ -66,6 +77,10 @@ function show(i){
   const [label,value,title,detail,cta]=cards[i];
   node('metricLabel').textContent=label;node('metric').textContent=value;node('decision').textContent=title;
   node('details').textContent=detail;node('next').textContent=cta;node('mapdesc').textContent=title+'. '+detail;
+  const closed=i===2;
+  node('stats').classList.toggle('closed',closed);
+  for(const id of ['unreachable','missions','constraints'])node(id).hidden=!closed;
+  if(!closed)node('constraints').open=false;
   const color=['#76edc8','#ffcc69','#ff8176'][i];
   node('decision').style.color=color;
   document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===i)));
