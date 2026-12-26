@@ -12,10 +12,10 @@ The production simulator produced **10 physically impacted buildings** with a ma
 
 ## Disruption and response
 
-The acceptance run approved the plan and explicitly dispatched `unit-2` to `building-1-2-1`. After 17 seconds of persisted mission time, authoritative progress was **91.7 m** at `(-217.6667, -100, elevation 1.3883 m)`. Closing `road-ns-0` blocked the mission at that same progress and advanced infrastructure revision to `1`.
+The acceptance run approved the plan and explicitly dispatched `unit-2` to `building-1-2-1`. The original route for this unit was **606.0 m**. After **29 seconds** of simulated mission time, the recorded distance was **91.7 m** at `(-217.6667, -100, elevation 1.3883 m)`. Closing `road-ns-0` blocked the mission at that same progress and advanced infrastructure revision to `1`.
 
 The real router proposed `road-ew-1 → road-ns-5 → road-ew-2`, avoiding the closed segment and starting from the saved current position. This route was **1053.6 m** under the synthetic graph. The explicit version-checked commander action approved route revision 2. The mission then arrived at 1053.6 m, was explicitly marked completed, remained unavailable until return-to-service, and became available at its persisted location after explicit restore. The durable read-only replay contained 17 mission events.
 
 ## Reproduction
 
-From the repository root, run `backend/.venv/Scripts/python.exe backend/demo_acceptance_rc1.py`. The command creates and deletes a temporary operational SQLite database and emits JSON/Markdown evidence in the ignored `artifacts/part14-rc1-acceptance/` folder. Scenario and mission IDs vary by run; seed, forcing, tick, assignments and route behavior are deterministic. Do not imply occupants were rescued or that the route is field-safe.
+Follow the [local setup guide](LOCAL_DEMO_QUICKSTART.md). From the repository root, run `backend/.venv/bin/python backend/demo_acceptance_rc1.py` on Linux or macOS, or `backend/.venv/Scripts/python.exe backend/demo_acceptance_rc1.py` on Windows. The command creates and deletes a temporary operational SQLite database and emits JSON/Markdown evidence in the ignored `artifacts/part14-rc1-acceptance/` folder. Scenario and mission IDs vary. The runner selects the documented unit and destination, then calculates elapsed time from the persisted clock. See `missions.demo_a.seconds_before_closure` and `missions.demo_a.distance_before_closure_m` in the JSON report. Do not imply occupants were rescued or that the route is field-safe.

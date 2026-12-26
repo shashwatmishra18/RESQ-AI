@@ -11,7 +11,8 @@ const metrics = () => Array.from(
   (element) => [element.querySelector("small").textContent, element.querySelector("b").textContent],
 );
 
-assert.equal(byId("metric").textContent, "17 sec");
+assert.equal(byId("metric").textContent, "29 sec");
+assert.match(byId("details").textContent, /91\.7 m of its 606\.0 m route/);
 assert.equal(byId("constraints").hidden, true);
 byId("next").click();
 assert.equal(byId("metric").textContent, "1,053.6 m");
@@ -26,6 +27,7 @@ assert.match(byId("details").textContent, /Recorded synthetic.*Educational use o
 assert.equal(byId("constraints").hidden, false);
 byId("constraints").querySelector("summary").click();
 assert.equal(byId("constraints").open, true);
+assert.match(byId("constraints").textContent, /10 buildings.*2 more.*12 destinations/);
 assert.match(byId("constraints").textContent, /closures.*flooding.*bridge.*depth limit/);
 byId("next").click();
 assert.equal(metrics().length, 2);
