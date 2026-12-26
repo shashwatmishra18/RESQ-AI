@@ -19,6 +19,17 @@ h1,h2,p{margin:0}h1{font-size:clamp(30px,3.8vw,51px);line-height:1.08;letter-spa
 #next{border:0;text-align:center;border-radius:10px;padding:13px;color:#092c30;font-size:15px;background:#80efd1;width:100%;font-weight:700;margin:18px 0 0}#next:hover{background:#b9fae9}footer{padding:23px 0 30px;font-size:13px;color:#a5bec8;flex-wrap:wrap;gap:10px}footer a{color:#cae4ed}.maptext{font:600 13px system-ui;fill:#f3fcff;paint-order:stroke;stroke:#0b2631;stroke-width:4;stroke-linejoin:round}
 @media(max-width:870px){.workspace{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,1fr)}.step{padding:12px;font-size:14px;display:block}.step small{display:block;margin-bottom:6px}.step[aria-pressed=true]::after{display:none}#details{min-height:0}.stats{margin-top:14px}.panel{padding:18px}.intro{padding:22px 0 19px}.map svg{max-height:430px}.panel h2{font-size:18px}.workspace{gap:12px}header{height:64px}nav{gap:11px}nav a{font-size:13px}}
 @media(max-width:520px){h1{font-size:30px}.intro p{font-size:14px}.panel h2{display:none}.panel{padding:14px}.bar,.key{padding:10px 12px}.key{font-size:11px;gap:10px}.tag{font-size:10px}.step{font-size:13px;padding:10px 8px}.metric b{font-size:22px}.brand{font-size:17px;gap:6px}.brand svg{width:24px}nav a:last-child{padding:7px 9px}#result{margin-top:14px}.maptext{font-size:19px}.intro{padding-top:20px}.bar strong{font-size:13px}footer{padding-bottom:26px}}
+/* Keep selection visible when the operating system replaces the button colors. */
+@media (forced-colors: active) and (max-width: 870px) {
+  .step[aria-pressed="true"] { position: relative; }
+  .step[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    inset: auto 24% 3px;
+    border-bottom: 4px solid ButtonText;
+    pointer-events: none;
+  }
+}
 </style></head>
 <body><header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#71e5c1" d="M11 1h10v10h10v10H21v10H11V21H1V11h10z"/><path d="M5 16h7l3-6 3 11 2-5h7" fill="none" stroke="#0b2933" stroke-width="2.4"/></svg>RESQ-AI</div><nav><a href="https://github.com/shashwatmishra18/RESQ-AI">GitHub ↗</a><a href="https://github.com/shashwatmishra18/RESQ-AI/issues/18">Give feedback</a></nav></header>
 <main><div class="intro"><div class="label">Riverside &nbsp; / &nbsp; Simulation replay</div><h1>What if the last road closes?</h1><p>Compare a detour with a second experiment where every road is blocked. All locations are fictional.</p></div>
