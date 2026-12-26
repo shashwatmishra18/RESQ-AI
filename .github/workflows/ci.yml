@@ -30,6 +30,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
+      - run: node scripts/test-replay.mjs
+        working-directory: frontend
       - run: npm run typecheck && npm run lint && npm test -- --reporter=dot && npm run build
         working-directory: frontend
   windows-demo:
@@ -62,3 +64,31 @@ jobs:
         shell: powershell
         run: |
           .\scripts\start-resq-ai.ps1 -CheckOnly
+  unix-demo:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 'RESQ checkout'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: 'RESQ checkout'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: 'RESQ checkout/backend/requirements.txt'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: 'RESQ checkout/frontend/package-lock.json'
+      - name: Set up a fresh checkout
+        run: ./scripts/setup-resq-ai.sh
+      - name: Check startup, duplicate launch, Ctrl+C and production preview
+        run: backend/.venv/bin/python scripts/test_launch.py

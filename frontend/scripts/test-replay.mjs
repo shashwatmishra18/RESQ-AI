@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { URL } from "node:url";
+import { JSDOM } from "jsdom";
+
+const source = readFileSync(new URL("../../preview/index.html", import.meta.url), "utf8");
+const { window } = new JSDOM(source, { runScripts: "dangerously" });
+const byId = (id) => window.document.getElementById(id);
+const metrics = () => Array.from(
+  window.document.querySelectorAll("#stats .metric:not([hidden])"),
+  (element) => [element.querySelector("small").textContent, element.querySelector("b").textContent],
+);
+
+assert.equal(byId("metric").textContent, "17 sec");
+assert.equal(byId("constraints").hidden, true);
+byId("next").click();
+assert.equal(byId("metric").textContent, "1,053.6 m");
+assert.match(byId("decision").textContent, /approval/);
+assert.equal(metrics().length, 2);
+byId("next").click();
+assert.deepEqual(metrics(), [
+  ["Assignments", "0"], ["Buildings affected", "10"],
+  ["Unreachable destinations", "12"], ["Mission records", "0"],
+]);
+assert.match(byId("details").textContent, /Recorded synthetic.*Educational use only/);
+assert.equal(byId("constraints").hidden, false);
+byId("constraints").querySelector("summary").click();
+assert.equal(byId("constraints").open, true);
+assert.match(byId("constraints").textContent, /closures.*flooding.*bridge.*depth limit/);
+byId("next").click();
+assert.equal(metrics().length, 2);
+assert.equal(byId("constraints").hidden, true);
+assert.equal(byId("constraints").open, false);
+window.close();
