@@ -37,7 +37,7 @@ h1,h2,p{margin:0}h1{font-size:clamp(30px,3.8vw,51px);line-height:1.08;letter-spa
 <div id="decision"></div><p id="details"></p></div>
 <details id="constraints" hidden>
 <summary>Why are 12 destinations unreachable?</summary>
-<p>Flood exposure counts buildings. The planner separately checks destinations for a connected route. It considers road closures, flooding, bridge conditions and each unit’s water depth limit. All ten roads were closed in this run.</p>
+<p>Water reached 10 buildings. The model predicted future exposure at 2 more, so the planner checked 12 destinations. It considers road closures, flooding, bridge conditions and each unit’s water depth limit. All ten roads were closed.</p>
 <a href="https://github.com/shashwatmishra18/RESQ-AI/blob/main/docs/DEMO_B_UNREACHABLE_ROUTES.md">Read the recorded Demo B results</a>
 </details><button id="next"></button></section></div>
 <noscript>Enable JavaScript to switch cases or read the two experiment reports below.</noscript>
@@ -66,7 +66,7 @@ function baseMap(){
   node('base').innerHTML=m;
 }
 const cards=[
-  ['Mission time','17 sec','Medic 02 is moving','The unit has travelled 91.7 m along its route to Northbank 26. It needs the 1 Avenue bridge to cross the canal.','Close 1 Avenue →'],
+  ['Mission time','29 sec','Medic 02 is moving','The unit has travelled 91.7 m of its 606.0 m route to Northbank 26. It needs the 1 Avenue bridge to cross the canal.','Close 1 Avenue →'],
   ['Revised route','1,053.6 m','A detour needs approval','The unit stops at its saved position. The planner proposes a longer route via 6 Avenue. In the simulator, a person must approve this change.','Try all roads closed →'],
   ['Assignments','0','No ground route is available','Recorded synthetic result for Demo B. With all ten roads closed, no ground unit could reach a destination. Educational use only.','↺ Restart the replay']
 ];
